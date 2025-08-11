@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -24,8 +24,30 @@ interface Transaction {
   type: 'income' | 'expense';
 }
 
+const STORAGE_KEY = 'wf_transactions';
+
 const Dashboard = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Transaction[];
+        if (Array.isArray(parsed)) {
+          setTransactions(parsed);
+        }
+      }
+    } catch {}
+  }, []);
+
+  // Persist to localStorage whenever transactions change
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    } catch {}
+  }, [transactions]);
 
   // Calculate totals from transactions
   const totalIncome = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + Math.abs(t.amount), 0);

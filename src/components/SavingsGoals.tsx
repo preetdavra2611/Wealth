@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,8 @@ interface Goal {
   color: string;
 }
 
+const STORAGE_KEY = 'wf_goals';
+
 const SavingsGoals = () => {
   const { toast } = useToast();
   const [goals, setGoals] = useState<Goal[]>([]);
@@ -26,6 +28,24 @@ const SavingsGoals = () => {
     current: '',
     target: ''
   });
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Goal[];
+        if (Array.isArray(parsed)) setGoals(parsed);
+      }
+    } catch {}
+  }, []);
+
+  // Persist to localStorage whenever goals change
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(goals));
+    } catch {}
+  }, [goals]);
 
   const addOrUpdateGoal = () => {
     if (!formData.name || !formData.current || !formData.target) {

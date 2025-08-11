@@ -1,7 +1,13 @@
 import Dashboard from "@/components/Dashboard";
+import { DataPersistenceIndicator } from "@/components/DataPersistenceIndicator";
 
 const Index = () => {
-  return <Dashboard />;
+  return (
+    <>
+      <Dashboard />
+      <DataPersistenceIndicator />
+    </>
+  );
 };
 
 export default Index;
