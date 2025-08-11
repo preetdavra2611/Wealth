@@ -18,13 +18,7 @@ interface Transaction {
 
 const ExpenseTracker = () => {
   const { toast } = useToast();
-  const [transactions, setTransactions] = useState<Transaction[]>([
-    { id: '1', name: "Starbucks Coffee", amount: -4.85, category: "Food", time: "2 hours ago", type: "expense" },
-    { id: '2', name: "Salary Deposit", amount: 3500.00, category: "Income", time: "1 day ago", type: "income" },
-    { id: '3', name: "Netflix Subscription", amount: -15.99, category: "Entertainment", time: "2 days ago", type: "expense" },
-    { id: '4', name: "Grocery Store", amount: -89.45, category: "Food", time: "3 days ago", type: "expense" },
-    { id: '5', name: "Investment Return", amount: 125.50, category: "Investment", time: "5 days ago", type: "income" }
-  ]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
