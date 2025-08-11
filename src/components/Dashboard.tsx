@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import heroImage from "@/assets/hero-finance.jpg";
 import ExpenseTracker from "./ExpenseTracker";
+import ExpenseAnalysis from "./ExpenseAnalysis";
 import SavingsGoals from "./SavingsGoals";
 import SmartInsights from "./SmartInsights";
 
@@ -51,13 +52,7 @@ const Dashboard = () => {
                 Track expenses, achieve goals, and build wealth with intelligent insights powered by advanced analytics.
               </p>
               <div className="flex gap-4 animate-scale-in">
-                <Button className="gradient-primary glow-primary">
-                  <TrendingUpIcon className="w-4 h-4 mr-2" />
-                  Get Started
-                </Button>
-                <Button variant="outline" className="glass">
-                  View Demo
-                </Button>
+                {/* Removed Get Started and View Demo buttons */}
               </div>
             </div>
           </div>
@@ -120,9 +115,10 @@ const Dashboard = () => {
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Expense Tracker */}
-          <div className="lg:col-span-2">
+          {/* Expense Tracker and Analysis */}
+          <div className="lg:col-span-2 space-y-6">
             <ExpenseTracker />
+            <ExpenseAnalysis />
           </div>
 
           {/* Savings Goals and Smart Insights */}
