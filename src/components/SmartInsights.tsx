@@ -20,66 +20,97 @@ interface Insight {
   action?: string;
 }
 
-const SmartInsights = () => {
-  const [insights, setInsights] = useState<Insight[]>([
-    {
-      id: '1',
-      type: 'positive',
-      title: 'Spending Trend',
-      description: "You're spending 15% less on dining out this month. Keep it up!",
-      icon: TrendingUp
-    },
-    {
-      id: '2',
-      type: 'neutral',
-      title: 'Goal Achievement',
-      description: "At your current savings rate, you'll reach your vacation goal in 3 months.",
-      icon: Target
-    },
-    {
-      id: '3',
-      type: 'warning',
-      title: 'Budget Alert',
-      description: "You've exceeded your entertainment budget by $85 this month.",
-      icon: AlertTriangle,
-      action: 'Adjust Budget'
+interface Transaction {
+  id: string;
+  name: string;
+  amount: number;
+  category: string;
+  time: string;
+  type: 'income' | 'expense';
+}
+
+interface SmartInsightsProps {
+  transactions: Transaction[];
+}
+
+const SmartInsights = ({ transactions }: SmartInsightsProps) => {
+  const generateInsights = (transactions: Transaction[]): Insight[] => {
+    if (transactions.length === 0) {
+      return [{
+        id: '1',
+        type: 'neutral',
+        title: 'Welcome to WealthForge',
+        description: "Start adding transactions to get personalized financial insights.",
+        icon: Lightbulb
+      }];
     }
-  ]);
+
+    const insights: Insight[] = [];
+    const expenses = transactions.filter(t => t.type === 'expense');
+    const income = transactions.filter(t => t.type === 'income');
+    
+    // Expense insights
+    if (expenses.length > 0) {
+      const totalExpenses = expenses.reduce((sum, t) => sum + Math.abs(t.amount), 0);
+      const avgExpense = totalExpenses / expenses.length;
+      
+      insights.push({
+        id: '1',
+        type: 'neutral',
+        title: 'Spending Pattern',
+        description: `You've made ${expenses.length} transactions with an average of $${avgExpense.toFixed(2)} per transaction.`,
+        icon: TrendingUp
+      });
+    }
+
+    // Income insights
+    if (income.length > 0) {
+      const totalIncome = income.reduce((sum, t) => sum + Math.abs(t.amount), 0);
+      insights.push({
+        id: '2',
+        type: 'positive',
+        title: 'Income Tracking',
+        description: `You've recorded $${totalIncome.toFixed(2)} in income across ${income.length} transactions.`,
+        icon: Target
+      });
+    }
+
+    // Category insights
+    const categoryTotals = expenses.reduce((acc, t) => {
+      acc[t.category] = (acc[t.category] || 0) + Math.abs(t.amount);
+      return acc;
+    }, {} as Record<string, number>);
+
+    const topCategory = Object.entries(categoryTotals).sort(([,a], [,b]) => b - a)[0];
+    if (topCategory) {
+      insights.push({
+        id: '3',
+        type: 'warning',
+        title: 'Top Spending Category',
+        description: `${topCategory[0]} is your highest expense category at $${topCategory[1].toFixed(2)}.`,
+        icon: AlertTriangle,
+        action: 'Review Spending'
+      });
+    }
+
+    return insights;
+  };
+
+  const [insights, setInsights] = useState<Insight[]>(generateInsights(transactions));
+
+  // Update insights when transactions change
+  useEffect(() => {
+    setInsights(generateInsights(transactions));
+  }, [transactions]);
 
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const refreshInsights = () => {
     setIsRefreshing(true);
     
-    // Simulate API call to generate new insights
+    // Regenerate insights based on current transactions
     setTimeout(() => {
-      const newInsights = [
-        {
-          id: Date.now().toString(),
-          type: 'positive' as const,
-          title: 'Investment Growth',
-          description: "Your portfolio gained $234 this week, outperforming the market by 2.3%.",
-          icon: TrendingUp
-        },
-        {
-          id: (Date.now() + 1).toString(),
-          type: 'negative' as const,
-          title: 'Recurring Charges',
-          description: "You have 3 unused subscriptions costing $47/month. Consider canceling them.",
-          icon: TrendingDown,
-          action: 'Review Subscriptions'
-        },
-        {
-          id: (Date.now() + 2).toString(),
-          type: 'neutral' as const,
-          title: 'Savings Opportunity',
-          description: "You could save $120/month by switching to a high-yield savings account.",
-          icon: Lightbulb,
-          action: 'Explore Options'
-        }
-      ];
-      
-      setInsights(newInsights);
+      setInsights(generateInsights(transactions));
       setIsRefreshing(false);
     }, 1500);
   };

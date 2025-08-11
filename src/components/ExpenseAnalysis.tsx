@@ -10,27 +10,66 @@ import {
   DollarSign
 } from "lucide-react";
 
-const ExpenseAnalysis = () => {
-  const categoryData = [
-    { name: "Food & Dining", amount: 485.30, percentage: 35, trend: "up", change: "+8%" },
-    { name: "Entertainment", amount: 245.80, percentage: 18, trend: "down", change: "-12%" },
-    { name: "Transport", amount: 180.50, percentage: 13, trend: "up", change: "+5%" },
-    { name: "Shopping", amount: 320.75, percentage: 23, trend: "up", change: "+15%" },
-    { name: "Bills & Utilities", amount: 150.00, percentage: 11, trend: "stable", change: "0%" }
-  ];
+interface Transaction {
+  id: string;
+  name: string;
+  amount: number;
+  category: string;
+  time: string;
+  type: 'income' | 'expense';
+}
 
+interface ExpenseAnalysisProps {
+  transactions: Transaction[];
+}
+
+const ExpenseAnalysis = ({ transactions }: ExpenseAnalysisProps) => {
+  // Calculate category data from actual transactions
+  const expenses = transactions.filter(t => t.type === 'expense');
+  const totalExpenses = expenses.reduce((sum, t) => sum + Math.abs(t.amount), 0);
+  
+  const categoryTotals = expenses.reduce((acc, transaction) => {
+    const category = transaction.category;
+    acc[category] = (acc[category] || 0) + Math.abs(transaction.amount);
+    return acc;
+  }, {} as Record<string, number>);
+
+  const categoryData = Object.entries(categoryTotals).map(([name, amount]) => ({
+    name,
+    amount,
+    percentage: totalExpenses > 0 ? Math.round((amount / totalExpenses) * 100) : 0,
+    trend: "stable" as const,
+    change: "0%"
+  })).sort((a, b) => b.amount - a.amount);
+
+  // Simple monthly trend (assuming all transactions are from current month)
   const monthlyTrends = [
-    { month: "Jan", amount: 1250 },
-    { month: "Feb", amount: 1180 },
-    { month: "Mar", amount: 1320 },
-    { month: "Apr", amount: 1100 },
-    { month: "May", amount: 1380 },
-    { month: "Current", amount: 1382 }
+    { month: "Jan", amount: 0 },
+    { month: "Feb", amount: 0 },
+    { month: "Mar", amount: 0 },
+    { month: "Apr", amount: 0 },
+    { month: "May", amount: 0 },
+    { month: "Current", amount: totalExpenses }
   ];
 
-  const totalSpent = categoryData.reduce((sum, cat) => sum + cat.amount, 0);
-  const avgMonthly = monthlyTrends.slice(0, -1).reduce((sum, month) => sum + month.amount, 0) / 5;
-  const currentVsAvg = ((monthlyTrends[5].amount - avgMonthly) / avgMonthly * 100);
+  const avgMonthly = 0; // No historical data yet
+  const currentVsAvg = 0;
+
+  if (transactions.length === 0) {
+    return (
+      <Card className="glass-card mt-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BarChart3 className="w-5 h-5" />
+            Expense Analysis
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="text-center py-8">
+          <p className="text-muted-foreground">Add some transactions to see your expense analysis</p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="glass-card mt-6">
@@ -48,7 +87,7 @@ const ExpenseAnalysis = () => {
               <DollarSign className="w-4 h-4 text-primary" />
               <span className="text-sm font-medium">This Month</span>
             </div>
-            <p className="text-2xl font-bold">${totalSpent.toFixed(2)}</p>
+            <p className="text-2xl font-bold">${totalExpenses.toFixed(2)}</p>
             <p className="text-xs text-muted-foreground">
               {currentVsAvg > 0 ? '+' : ''}{currentVsAvg.toFixed(1)}% vs avg
             </p>
@@ -59,7 +98,7 @@ const ExpenseAnalysis = () => {
               <Calendar className="w-4 h-4 text-accent" />
               <span className="text-sm font-medium">Daily Average</span>
             </div>
-            <p className="text-2xl font-bold">${(totalSpent / 30).toFixed(2)}</p>
+            <p className="text-2xl font-bold">${(totalExpenses / 30).toFixed(2)}</p>
             <p className="text-xs text-muted-foreground">
               Last 30 days
             </p>
@@ -70,9 +109,11 @@ const ExpenseAnalysis = () => {
               <TrendingUp className="w-4 h-4 text-success" />
               <span className="text-sm font-medium">Top Category</span>
             </div>
-            <p className="text-2xl font-bold">${categoryData[0].amount}</p>
+            <p className="text-2xl font-bold">
+              {categoryData.length > 0 ? `$${categoryData[0].amount.toFixed(2)}` : '$0.00'}
+            </p>
             <p className="text-xs text-muted-foreground">
-              {categoryData[0].name}
+              {categoryData.length > 0 ? categoryData[0].name : 'No categories yet'}
             </p>
           </div>
         </div>
@@ -84,17 +125,15 @@ const ExpenseAnalysis = () => {
             Spending by Category
           </h4>
           <div className="space-y-4">
-            {categoryData.map((category, index) => (
+            {categoryData.length > 0 ? categoryData.map((category, index) => (
               <div key={index} className="space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-sm font-medium">{category.name}</span>
                   <div className="flex items-center gap-2">
                     <Badge 
-                      variant={category.trend === 'up' ? 'destructive' : category.trend === 'down' ? 'default' : 'secondary'}
+                      variant="secondary"
                       className="text-xs"
                     >
-                      {category.trend === 'up' && <TrendingUp className="w-3 h-3 mr-1" />}
-                      {category.trend === 'down' && <TrendingDown className="w-3 h-3 mr-1" />}
                       {category.change}
                     </Badge>
                     <span className="text-sm text-muted-foreground">
@@ -109,7 +148,11 @@ const ExpenseAnalysis = () => {
                   </span>
                 </div>
               </div>
-            ))}
+            )) : (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                No expenses to categorize yet
+              </p>
+            )}
           </div>
         </div>
 

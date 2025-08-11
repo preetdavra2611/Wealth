@@ -1,5 +1,5 @@
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
   TrendingUp, 
@@ -15,7 +15,25 @@ import ExpenseAnalysis from "./ExpenseAnalysis";
 import SavingsGoals from "./SavingsGoals";
 import SmartInsights from "./SmartInsights";
 
+interface Transaction {
+  id: string;
+  name: string;
+  amount: number;
+  category: string;
+  time: string;
+  type: 'income' | 'expense';
+}
+
 const Dashboard = () => {
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+
+  // Calculate totals from transactions
+  const totalIncome = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + Math.abs(t.amount), 0);
+  const totalExpenses = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + Math.abs(t.amount), 0);
+  const totalBalance = totalIncome - totalExpenses;
+  const monthlyExpenses = totalExpenses; // Assuming all transactions are from current month
+  const investmentIncome = transactions.filter(t => t.category === 'Investment').reduce((sum, t) => sum + Math.abs(t.amount), 0);
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -64,11 +82,15 @@ const Dashboard = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <Wallet className="w-5 h-5 text-primary" />
-                <Badge variant="secondary" className="text-xs">+12.5%</Badge>
+                <Badge variant="secondary" className="text-xs">
+                  {totalBalance >= 0 ? '+' : ''}${totalBalance.toFixed(2)}
+                </Badge>
               </div>
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground">Total Balance</p>
-                <p className="text-2xl font-bold">$24,680.50</p>
+                <p className="text-2xl font-bold">
+                  {totalBalance === 0 ? '$0.00' : `$${totalBalance.toFixed(2)}`}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -77,11 +99,15 @@ const Dashboard = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <TrendingDown className="w-5 h-5 text-destructive" />
-                <Badge variant="destructive" className="text-xs">-5.2%</Badge>
+                <Badge variant="destructive" className="text-xs">
+                  ${monthlyExpenses.toFixed(2)}
+                </Badge>
               </div>
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground">This Month</p>
-                <p className="text-2xl font-bold">$3,245.80</p>
+                <p className="text-2xl font-bold">
+                  {monthlyExpenses === 0 ? '$0.00' : `$${monthlyExpenses.toFixed(2)}`}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -90,11 +116,11 @@ const Dashboard = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <Target className="w-5 h-5 text-accent" />
-                <Badge className="text-xs bg-accent text-accent-foreground">85%</Badge>
+                <Badge className="text-xs bg-accent text-accent-foreground">0%</Badge>
               </div>
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground">Goals Progress</p>
-                <p className="text-2xl font-bold">$8,500</p>
+                <p className="text-2xl font-bold">$0.00</p>
               </div>
             </CardContent>
           </Card>
@@ -103,11 +129,15 @@ const Dashboard = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <TrendingUp className="w-5 h-5 text-success" />
-                <Badge className="text-xs bg-success text-success-foreground">+18.7%</Badge>
+                <Badge className="text-xs bg-success text-success-foreground">
+                  {investmentIncome > 0 ? `+$${investmentIncome.toFixed(2)}` : '$0.00'}
+                </Badge>
               </div>
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground">Investments</p>
-                <p className="text-2xl font-bold">$12,890.25</p>
+                <p className="text-2xl font-bold">
+                  {investmentIncome === 0 ? '$0.00' : `$${investmentIncome.toFixed(2)}`}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -117,14 +147,14 @@ const Dashboard = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Expense Tracker and Analysis */}
           <div className="lg:col-span-2 space-y-6">
-            <ExpenseTracker />
-            <ExpenseAnalysis />
+            <ExpenseTracker transactions={transactions} setTransactions={setTransactions} />
+            <ExpenseAnalysis transactions={transactions} />
           </div>
 
           {/* Savings Goals and Smart Insights */}
           <div className="space-y-6">
             <SavingsGoals />
-            <SmartInsights />
+            <SmartInsights transactions={transactions} />
           </div>
         </div>
       </div>

@@ -16,10 +16,13 @@ interface Transaction {
   type: 'income' | 'expense';
 }
 
-const ExpenseTracker = () => {
+interface ExpenseTrackerProps {
+  transactions: Transaction[];
+  setTransactions: React.Dispatch<React.SetStateAction<Transaction[]>>;
+}
+
+const ExpenseTracker = ({ transactions, setTransactions }: ExpenseTrackerProps) => {
   const { toast } = useToast();
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
     name: '',

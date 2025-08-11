@@ -17,11 +17,7 @@ interface Goal {
 
 const SavingsGoals = () => {
   const { toast } = useToast();
-  const [goals, setGoals] = useState<Goal[]>([
-    { id: '1', name: "Emergency Fund", current: 8500, target: 10000, color: "bg-primary" },
-    { id: '2', name: "Vacation", current: 2400, target: 5000, color: "bg-accent" },
-    { id: '3', name: "New Car", current: 15000, target: 25000, color: "bg-success" }
-  ]);
+  const [goals, setGoals] = useState<Goal[]>([]);
   
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -168,7 +164,7 @@ const SavingsGoals = () => {
           </div>
         )}
 
-        {goals.map((goal) => (
+        {goals.length > 0 ? goals.map((goal) => (
           <div key={goal.id} className="space-y-3 p-4 rounded-xl bg-muted/10 border border-muted/20">
             <div className="flex justify-between items-start">
               <div className="flex-1">
@@ -203,7 +199,11 @@ const SavingsGoals = () => {
               </div>
             </div>
           </div>
-        ))}
+        )) : (
+          <div className="text-center py-8">
+            <p className="text-muted-foreground">No savings goals yet. Add your first goal to get started!</p>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
