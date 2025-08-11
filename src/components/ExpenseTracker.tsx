@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { CreditCard, Plus, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { CreditCard, Plus, ArrowUpRight, ArrowDownRight, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface Transaction {
@@ -62,6 +62,14 @@ const ExpenseTracker = () => {
     toast({
       title: "Success",
       description: "Transaction added successfully"
+    });
+  };
+
+  const deleteTransaction = (id: string) => {
+    setTransactions(transactions.filter(transaction => transaction.id !== id));
+    toast({
+      title: "Success",
+      description: "Transaction deleted successfully"
     });
   };
 
@@ -147,7 +155,7 @@ const ExpenseTracker = () => {
         
         <div className="space-y-3">
           {transactions.map((transaction) => (
-            <div key={transaction.id} className="flex items-center justify-between p-3 rounded-xl hover:bg-muted/50 transition-smooth">
+            <div key={transaction.id} className="flex items-center justify-between p-3 rounded-xl hover:bg-muted/50 transition-smooth group">
               <div className="flex items-center gap-3">
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                   transaction.type === 'income' ? 'bg-success/10' : 'bg-destructive/10'
@@ -162,11 +170,21 @@ const ExpenseTracker = () => {
                   <p className="text-sm text-muted-foreground">{transaction.category} • {transaction.time}</p>
                 </div>
               </div>
-              <span className={`font-semibold ${
-                transaction.type === 'income' ? 'text-success' : 'text-destructive'
-              }`}>
-                {transaction.type === 'income' ? '+' : ''}${Math.abs(transaction.amount).toFixed(2)}
-              </span>
+              <div className="flex items-center gap-3">
+                <span className={`font-semibold ${
+                  transaction.type === 'income' ? 'text-success' : 'text-destructive'
+                }`}>
+                  {transaction.type === 'income' ? '+' : ''}${Math.abs(transaction.amount).toFixed(2)}
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => deleteTransaction(transaction.id)}
+                  className="opacity-0 group-hover:opacity-100 transition-opacity h-8 w-8 p-0 hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
           ))}
         </div>
